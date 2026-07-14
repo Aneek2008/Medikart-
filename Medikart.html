@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Singh Pharmacy — POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f2a2a;
+    --teal-900:#0b3d3a;
+    --teal-700:#136661;
+    --teal-500:#1c8f86;
+    --gold:#b8892f;
+    --gold-bg:#faf1de;
+    --mint-100:#eaf6f2;
+    --mint-50:#f5faf8;
+    --paper:#fffdf8;
+    --amber:#c9781c;
+    --amber-bg:#fdf1e2;
+    --red:#b3423a;
+    --red-bg:#fbeceb;
+    --line:#dde7e3;
+    --muted:#5c7570;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(11,61,58,0.06), 0 8px 24px rgba(11,61,58,0.06);
+
+    --bg:#f5faf8;
+    --surface:#ffffff;
+    --surface-alt:#eaf6f2;
+    --text:#0f2a2a;
+    --text-muted:#5c7570;
+    --border:#dde7e3;
+  }
+  html[data-theme="dark"]{
+    --ink:#eaf3f1;
+    --bg:#0a1614;
+    --surface:#101f1d;
+    --surface-alt:#152623;
+    --text:#eaf3f1;
+    --text-muted:#8fb0a9;
+    --border:#1e332f;
+    --paper:#0d1c1a;
+    --mint-100:#152623;
+    --mint-50:#0d1c1a;
+    --amber-bg:#2b2013;
+    --red-bg:#2c1614;
+    --gold-bg:#241c0f;
+    --shadow:0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .25s ease, color .25s ease;
+  }
+  .shell{display:flex;height:100vh;overflow:hidden;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:224px;flex-shrink:0;background:var(--teal-900);color:#fff;
+    display:flex;flex-direction:column;padding:18px 14px;
+    transition:transform .25s ease;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px 14px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:6px;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(155deg,var(--gold),#8a5f16);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;color:#fff;
+  }
+  .brand h1{font-family:'Space Grotesk',sans-serif;font-size:15.5px;margin:0;font-weight:600;letter-spacing:0.1px;}
+  .brand .sub{font-size:10.5px;color:#9dc9c2;margin-top:1px;}
+  .owner-line{
+    display:flex;align-items:center;gap:6px;font-size:10.5px;color:#c9e3dd;
+    padding:8px 8px 14px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:8px;
+  }
+  .owner-line .star{color:var(--gold);}
+
+  .navlabel{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:#6fa39b;padding:10px 10px 6px;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+    font-size:13px;font-weight:500;color:#d7ece8;cursor:pointer;margin-bottom:2px;
+    transition:background-color .15s ease, color .15s ease, transform .15s ease;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.06);transform:translateX(2px);}
+  .nav-item.active{background:rgba(255,255,255,0.13);color:#fff;}
+  .nav-item .ic{width:16px;text-align:center;font-size:14px;}
+  .nav-item .badge{margin-left:auto;background:var(--red);color:#fff;font-size:9.5px;padding:1px 6px;border-radius:8px;font-weight:700;}
+  .nav-item .badge.gold{background:var(--gold);color:#3a2a06;}
+
+  .sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);}
+  .user-chip{display:flex;align-items:center;gap:9px;padding:8px 8px;}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--teal-500);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;flex-shrink:0;}
+  .user-chip .nm{font-size:12px;font-weight:600;color:#fff;}
+  .user-chip .rl{font-size:10px;color:#9dc9c2;}
+
+  /* ---------- Main column ---------- */
+  .col{flex:1;display:flex;flex-direction:column;min-width:0;}
+
+  header.top{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    transition:background-color .25s ease, border-color .25s ease;
+  }
+  .top-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;}
+  .top-title .sub{display:block;font-family:'Inter',sans-serif;font-size:11.5px;color:var(--text-muted);font-weight:400;margin-top:1px;}
+  .top-right{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--text-muted);}
+  .pill{
+    background:var(--mint-100);color:var(--teal-500);
+    border:1px solid var(--border);padding:5px 11px;border-radius:20px;font-size:12px;display:flex;align-items:center;gap:6px;font-weight:600;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#1fae7f;box-shadow:0 0 0 3px rgba(31,174,127,0.18);}
+
+  /* theme switch */
+  .theme-switch{display:flex;background:var(--mint-100);border:1px solid var(--border);border-radius:20px;padding:3px;gap:2px;}
+  .theme-btn{
+    width:28px;height:26px;border-radius:16px;border:none;background:transparent;cursor:pointer;
+    font-size:13px;color:var(--text-muted);display:flex;align-items:center;justify-content:center;
+    transition:background-color .2s ease, color .2s ease;
+  }
+  .theme-btn.active{background:var(--teal-700);color:#fff;}
+
+  .banner{
+    background:var(--amber-bg);color:var(--amber);font-size:12.5px;padding:9px 22px;
+    display:none;align-items:center;gap:8px;font-weight:500;border-bottom:1px solid #f0dcb8;
+  }
+  .banner.show{display:flex;}
+
+  .view{flex:1;overflow-y:auto;padding:20px 22px;display:none;opacity:0;transform:translateY(6px);transition:opacity .22s ease, transform .22s ease;}
+  .view.active{display:block;opacity:1;transform:translateY(0);}
+
+  /* ---------- Dashboard ---------- */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+  @media (max-width:900px){ .kpi-row{grid-template-columns:repeat(2,1fr);} }
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:background-color .25s ease, border-color .25s ease, transform .15s ease;}
+  .kpi:hover{transform:translateY(-2px);}
+  .kpi .lbl{font-size:11.5px;color:var(--text-muted);font-weight:500;}
+  .kpi .val{font-family:'Space Grotesk',sans-serif;font-size:23px;font-weight:700;margin-top:4px;}
+  .kpi .delta{font-size:11px;margin-top:5px;font-weight:600;}
+  .delta.up{color:#1fae7f;}
+  .delta.warn{color:var(--amber);}
+
+  .panels{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+  @media (max-width:900px){ .panels{grid-template-columns:1fr;} }
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:background-color .25s ease, border-color .25s ease;}
+  .panel h3{font-family:'Space Grotesk',sans-serif;font-size:13.5px;margin:0 0 12px;}
+  .txn-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--mint-100);font-size:12.5px;}
+  .txn-row:last-child{border-bottom:none;}
+  .txn-row .nm{font-weight:600;}
+  .txn-row .meta{color:var(--text-muted);font-size:11px;}
+  .txn-row .amt{font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .empty-note{color:var(--text-muted);font-size:12.5px;padding:16px 0;text-align:center;}
+
+  .stockbar-row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:12px;}
+  .stockbar-row .nm{width:120px;flex-shrink:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .stockbar-track{flex:1;height:6px;background:var(--mint-100);border-radius:4px;overflow:hidden;}
+  .stockbar-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+  .stockbar-row .num{width:34px;text-align:right;font-family:'JetBrains Mono',monospace;color:var(--text-muted);}
+
+  /* ---------- Billing view ---------- */
+  .billing-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start;}
+  @media (max-width:900px){ .billing-grid{grid-template-columns:1fr;} }
+
+  .search-row{display:flex;gap:10px;margin-bottom:14px;}
+  .search-row input{
+    flex:1;padding:11px 14px;border-radius:var(--radius);border:1px solid var(--border);
+    font-size:14.5px;font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);
+    transition:border-color .2s ease, box-shadow .2s ease, background-color .25s ease;
+  }
+  .search-row input:focus{outline:none;border-color:var(--teal-500);box-shadow:0 0 0 3px rgba(28,143,134,0.14);}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+  .tab{padding:6px 13px;border-radius:20px;font-size:12.5px;font-weight:500;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);cursor:pointer;transition:background-color .15s ease, color .15s ease;}
+  .tab.active{background:var(--teal-700);border-color:var(--teal-700);color:#fff;}
+  .tab.ayur{border-color:#8a9a3c;}
+  .tab.ayur.active{background:#5f7a1f;border-color:#5f7a1f;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px;cursor:pointer;transition:transform .14s ease, box-shadow .14s ease, background-color .25s ease, border-color .25s ease;
+    display:flex;flex-direction:column;gap:6px;position:relative;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+  .card:active{transform:translateY(-1px) scale(0.99);}
+  .card .cat-badge{font-size:9.5px;text-transform:uppercase;letter-spacing:0.5px;color:var(--teal-500);font-weight:700;}
+  .card.ayur .cat-badge{color:#5f7a1f;}
+  .card h4{font-size:13.5px;margin:0;font-weight:600;line-height:1.3;}
+  .card .meta{font-size:11px;color:var(--text-muted);}
+  .card .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
+  .card .price{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:13.5px;color:var(--text);}
+  .stock-tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;}
+  .stock-ok{background:var(--mint-100);color:var(--teal-500);}
+  .stock-low{background:var(--amber-bg);color:var(--amber);}
+  .stock-out{background:var(--red-bg);color:var(--red);}
+  .card.disabled{opacity:0.5;cursor:not-allowed;}
+  .rx-flag{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;color:var(--red);background:var(--red-bg);padding:2px 6px;border-radius:5px;letter-spacing:0.3px;}
+  .premium-flag{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;color:var(--gold);background:var(--gold-bg);padding:2px 6px;border-radius:5px;letter-spacing:0.3px;display:flex;align-items:center;gap:2px;}
+
+  .billpanel{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:sticky;top:0;transition:background-color .25s ease, border-color .25s ease;}
+  .billpanel h2{font-family:'Space Grotesk',sans-serif;font-size:15px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;}
+  .billpanel h2 span.count{font-size:11px;color:var(--text-muted);font-weight:500;font-family:'Inter',sans-serif;}
+
+  .cart-list{display:flex;flex-direction:column;gap:8px;min-height:70px;max-height:26vh;overflow-y:auto;}
+  .empty-cart{color:var(--text-muted);font-size:13px;text-align:center;padding:22px 10px;border:1px dashed var(--border);border-radius:var(--radius);}
+
+  .cart-item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);transition:background-color .25s ease, border-color .25s ease;}
+  .cart-item .nm{font-size:12.5px;font-weight:600;}
+  .cart-item .unit{font-size:10.5px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;}
+  .qty-ctrl{display:flex;align-items:center;gap:5px;}
+  .qty-ctrl button{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:var(--mint-100);cursor:pointer;font-size:13px;line-height:1;color:var(--text);font-weight:600;}
+  .qty-ctrl span{font-family:'JetBrains Mono',monospace;font-size:12.5px;min-width:16px;text-align:center;}
+  .line-total{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:600;text-align:right;min-width:56px;}
+  .rm-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;padding:0 2px;}
+
+  .customer-row{display:flex;gap:8px;margin:12px 0 8px;}
+  .customer-row input{flex:1;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);}
+
+  .premium-toggle{
+    display:flex;align-items:center;gap:8px;background:var(--gold-bg);border:1px solid #ecd8ab;border-radius:8px;
+    padding:8px 10px;font-size:12px;font-weight:600;color:var(--gold);margin-bottom:10px;cursor:pointer;user-select:none;
+  }
+  html[data-theme="dark"] .premium-toggle{border-color:#4a3a17;}
+  .premium-toggle input{accent-color:var(--gold);width:15px;height:15px;}
+
+  .coupon-row{display:flex;gap:8px;margin-bottom:8px;}
+  .coupon-row input{flex:1;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;background:var(--surface);color:var(--text);}
+  .coupon-row button{padding:9px 14px;border-radius:8px;border:none;background:var(--teal-700);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:background-color .15s ease;}
+  .coupon-row button:hover{background:var(--teal-900);}
+  .coupon-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .coupon-chip{font-size:10.5px;background:var(--mint-100);color:var(--teal-500);border:1px dashed var(--teal-500);padding:4px 8px;border-radius:12px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;}
+  .applied-coupon{display:flex;justify-content:space-between;align-items:center;background:var(--mint-100);border:1px solid var(--teal-500);border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:10px;color:var(--teal-500);font-weight:600;}
+  .applied-coupon button{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;}
+  .coupon-msg{font-size:11px;color:var(--red);margin:-4px 0 8px;min-height:14px;}
+
+  .totals{border-top:1px dashed var(--border);padding-top:10px;margin-top:4px;font-size:13px;}
+  .totals .row{display:flex;justify-content:space-between;padding:3px 0;color:var(--text-muted);}
+  .totals .row.grand{color:var(--text);font-weight:700;font-size:16.5px;font-family:'Space Grotesk',sans-serif;border-top:1px solid var(--border);margin-top:6px;padding-top:9px;}
+  .totals .row .val{font-family:'JetBrains Mono',monospace;}
+  .totals .row.discount .val{color:#1fae7f;}
+
+  .pay-row{display:flex;gap:8px;margin-top:12px;}
+  .pay-btn{flex:1;padding:8px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:12px;cursor:pointer;font-weight:600;color:var(--text-muted);transition:background-color .15s ease, color .15s ease;}
+  .pay-btn.active{background:var(--teal-700);border-color:var(--teal-700);color:#fff;}
+
+  .checkout-btn{margin-top:12px;width:100%;background:var(--teal-700);color:#fff;border:none;border-radius:var(--radius);padding:14px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;letter-spacing:0.2px;transition:background-color .15s ease, transform .1s ease;}
+  .checkout-btn:disabled{background:#c8d6d3;cursor:not-allowed;}
+  .checkout-btn:hover:not(:disabled){background:var(--teal-900);}
+  .checkout-btn:active:not(:disabled){transform:scale(0.99);}
+  .clear-link{text-align:center;font-size:11.5px;color:var(--text-muted);cursor:pointer;margin-top:8px;text-decoration:underline;}
+
+  /* ---------- Inventory ---------- */
+  .inv-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .btn-outline{background:var(--surface);border:1px solid var(--border);color:var(--teal-500);padding:9px 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s ease;}
+  .btn-outline:hover{background:var(--mint-100);}
+  table.inv-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:12.5px;}
+  table.inv-table th{text-align:left;background:var(--mint-50);color:var(--text-muted);font-weight:600;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:0.3px;border-bottom:1px solid var(--border);}
+  table.inv-table td{padding:10px 12px;border-bottom:1px solid var(--mint-100);}
+  table.inv-table tr:last-child td{border-bottom:none;}
+  .stockbar-mini{display:flex;align-items:center;gap:8px;}
+  .stockbar-mini .track{width:70px;height:6px;background:var(--mint-100);border-radius:4px;overflow:hidden;}
+  .stockbar-mini .fill{height:100%;border-radius:4px;}
+  .reorder-btn{background:var(--teal-700);color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;}
+  .reorder-btn:disabled{background:var(--border);color:var(--text-muted);cursor:default;}
+
+  /* ---------- Coupons view ---------- */
+  .coupon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+  .coupon-card{
+    background:linear-gradient(135deg,var(--surface) 60%, var(--mint-100));border:1px dashed var(--teal-500);border-radius:12px;
+    padding:16px;position:relative;overflow:hidden;transition:transform .15s ease;
+  }
+  .coupon-card:hover{transform:translateY(-2px);}
+  .coupon-card .code{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;color:var(--teal-500);}
+  .coupon-card .desc{font-size:12px;color:var(--text-muted);margin:6px 0 10px;}
+  .coupon-card .minspend{font-size:10.5px;color:var(--text-muted);}
+  .coupon-card button{margin-top:10px;width:100%;background:var(--teal-700);color:#fff;border:none;padding:8px;border-radius:7px;font-size:11.5px;font-weight:600;cursor:pointer;}
+
+  /* ---------- Premium Zone ---------- */
+  .premium-hero{
+    background:linear-gradient(135deg,#1c2a17,#0b3d3a 60%,#1c2a17);
+    border-radius:14px;padding:26px;color:#fff;margin-bottom:20px;position:relative;overflow:hidden;
+  }
+  .premium-hero::after{
+    content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle, rgba(184,137,47,0.35), transparent 70%);
+  }
+  .premium-hero h2{font-family:'Space Grotesk',sans-serif;font-size:21px;margin:0 0 6px;display:flex;align-items:center;gap:8px;}
+  .premium-hero p{font-size:13px;color:#cfe3dd;max-width:520px;margin:0 0 16px;}
+  .plan-row{display:flex;gap:12px;flex-wrap:wrap;}
+  .plan-card{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:14px 16px;min-width:160px;}
+  .plan-card .nm{font-weight:700;font-size:13.5px;}
+  .plan-card .pr{font-family:'JetBrains Mono',monospace;font-size:18px;margin:4px 0;color:var(--gold);}
+  .plan-card .pr span{font-size:11px;color:#bcded8;}
+  .plan-card ul{margin:6px 0 0;padding-left:16px;font-size:11px;color:#dcefe9;}
+
+  .premium-section-title{display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;margin:6px 0 12px;}
+  .premium-section-title .star{color:var(--gold);}
+
+  /* ---------- Receipt modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(11,42,42,0.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:60;backdrop-filter:blur(2px);}
+  .overlay.show{display:flex;}
+  .receipt{background:var(--paper);width:100%;max-width:340px;border-radius:12px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto;animation:pop .2s ease;}
+  @keyframes pop{from{opacity:0;transform:scale(0.96) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+  .receipt-head{background:var(--teal-900);color:#fff;padding:20px;border-radius:12px 12px 0 0;text-align:center;}
+  .receipt-head .mark{width:36px;height:36px;border-radius:8px;background:linear-gradient(155deg,var(--gold),#8a5f16);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;}
+  .receipt-head h3{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px;}
+  .receipt-head p{margin:3px 0 0;font-size:11px;color:#bcded8;}
+  .receipt-body{padding:18px 20px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);}
+  .receipt-body .rline{display:flex;justify-content:space-between;margin-bottom:5px;}
+  .receipt-body hr{border:none;border-top:1px dashed var(--border);margin:12px 0;}
+  .receipt-body .grand{font-weight:700;font-size:14px;}
+  .receipt-actions{display:flex;gap:8px;padding:16px 20px 20px;}
+  .receipt-actions button{flex:1;padding:11px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;}
+  .receipt-actions .print{background:var(--teal-700);color:#fff;border:none;}
+  .receipt-actions .close{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);}
+
+  /* ---------- Chatbot ---------- */
+  .chat-fab{
+    position:fixed;bottom:22px;right:22px;width:54px;height:54px;border-radius:50%;
+    background:var(--teal-700);color:#fff;border:none;cursor:pointer;font-size:22px;
+    box-shadow:0 10px 26px rgba(11,61,58,0.35);z-index:70;display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease;
+  }
+  .chat-fab:hover{transform:scale(1.06);}
+  .chat-fab .pulse{position:absolute;top:-3px;right:-3px;width:12px;height:12px;background:#e0533f;border-radius:50%;border:2px solid #fff;}
+
+  .chat-panel{
+    position:fixed;bottom:88px;right:22px;width:340px;max-width:calc(100vw - 32px);
+    height:460px;max-height:calc(100vh - 120px);background:var(--surface);border-radius:14px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);display:flex;flex-direction:column;overflow:hidden;z-index:70;
+    border:1px solid var(--border);
+    opacity:0;transform:translateY(14px) scale(0.97);pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease, background-color .25s ease, border-color .25s ease;
+  }
+  .chat-panel.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+  .chat-head{background:var(--teal-900);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;}
+  .chat-head .mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(155deg,var(--gold),#8a5f16);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+  .chat-head .tt{font-family:'Space Grotesk',sans-serif;font-size:13.5px;font-weight:600;}
+  .chat-head .st{font-size:10.5px;color:#a9d6cf;display:flex;align-items:center;gap:5px;}
+  .chat-head .st .d{width:6px;height:6px;background:#5fe0b8;border-radius:50%;}
+  .chat-close{margin-left:auto;background:none;border:none;color:#cfe9e4;font-size:16px;cursor:pointer;}
+
+  .chat-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg);}
+  .msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;animation:slideup .18s ease;}
+  @keyframes slideup{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .msg.bot{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:3px;align-self:flex-start;color:var(--text);}
+  .msg.user{background:var(--teal-700);color:#fff;border-bottom-right-radius:3px;align-self:flex-end;}
+  .msg ul{margin:6px 0 0;padding-left:16px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;background:var(--bg);}
+  .chip{background:var(--surface);border:1px solid var(--border);color:var(--teal-500);font-size:11px;font-weight:600;padding:6px 10px;border-radius:14px;cursor:pointer;}
+  .chip:hover{background:var(--mint-100);}
+  .chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--surface);}
+  .chat-input-row input{flex:1;border:1px solid var(--border);border-radius:20px;padding:9px 14px;font-size:12.5px;font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);}
+  .chat-input-row input:focus{outline:none;border-color:var(--teal-500);}
+  .chat-send{width:36px;height:36px;border-radius:50%;background:var(--teal-700);color:#fff;border:none;cursor:pointer;font-size:14px;flex-shrink:0;}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:#c6dad6;border-radius:4px;}
+
+  @media print{
+    body *{visibility:hidden;}
+    .receipt, .receipt *{visibility:visible;}
+    .receipt{position:fixed;top:0;left:0;width:100%;max-width:100%;box-shadow:none;}
+    .receipt-actions{display:none;}
+  }
+
+  @media (max-width:760px){
+    .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:80;}
+    .sidebar.open{transform:translateX(0);box-shadow:20px 0 40px rgba(0,0,0,0.25);}
+    .menu-btn{display:inline-flex !important;}
+  }
+  .menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:8px;width:34px;height:34px;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--teal-500);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="mark">SP</div>
+      <div>
+        <h1>Singh Pharmacy</h1>
+        <div class="sub">Point of Sale</div>
+      </div>
+    </div>
+    <div class="owner-line"><span class="star">★</span> Owned by Sreedhar Singh</div>
+
+    <div class="navlabel">Workspace</div>
+    <div class="nav-item active" data-view="dashboard"><span class="ic">▦</span> Dashboard</div>
+    <div class="nav-item" data-view="billing"><span class="ic">🧾</span> Billing counter</div>
+    <div class="nav-item" data-view="inventory"><span class="ic">📦</span> Inventory <span class="badge" id="navLowBadge">0</span></div>
+    <div class="nav-item" data-view="coupons"><span class="ic">🏷</span> Coupons</div>
+    <div class="nav-item" data-view="premium"><span class="ic">👑</span> Premium Zone <span class="badge gold">VIP</span></div>
+
+    <div class="navlabel">Support</div>
+    <div class="nav-item" id="openChatNav"><span class="ic">💬</span> Assistant</div>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar">RK</div>
+        <div>
+          <div class="nm">Ravi Kumar</div>
+          <div class="rl">Counter staff</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="col">
+    <header class="top">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div class="top-title" id="viewTitle">Dashboard<span class="sub" id="viewSub">Today's snapshot</span></div>
+      </div>
+      <div class="top-right">
+        <span id="dateStr"></span>
+        <div class="theme-switch">
+          <button class="theme-btn" data-mode="light" title="Light">☀</button>
+          <button class="theme-btn" data-mode="dark" title="Dark">🌙</button>
+          <button class="theme-btn active" data-mode="system" title="System default">🖥</button>
+        </div>
+        <div class="pill"><span class="dot"></span> Counter open</div>
+      </div>
+    </header>
+
+    <div class="banner" id="lowStockBanner">⚠ <span id="lowStockText"></span></div>
+
+    <!-- Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">Today's sales</div><div class="val" id="kpiSales">₹0</div><div class="delta up" id="kpiSalesDelta">—</div></div>
+        <div class="kpi"><div class="lbl">Transactions</div><div class="val" id="kpiTxns">0</div><div class="delta up">Since counter opened</div></div>
+        <div class="kpi"><div class="lbl">Items low on stock</div><div class="val" id="kpiLow">0</div><div class="delta warn">Needs reorder</div></div>
+        <div class="kpi"><div class="lbl">Avg. bill value</div><div class="val" id="kpiAvg">₹0</div><div class="delta up">Per transaction</div></div>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <h3>Recent transactions</h3>
+          <div id="recentTxns"><div class="empty-note">No sales yet today. Go to Billing counter to ring up a sale.</div></div>
+        </div>
+        <div class="panel">
+          <h3>Stock levels</h3>
+          <div id="stockOverview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Billing -->
+    <section class="view" id="view-billing">
+      <div class="billing-grid">
+        <div>
+          <div class="search-row"><input type="text" id="searchBox" placeholder="Search medicine, brand, or scan code…" autocomplete="off"></div>
+          <div class="tabs" id="tabRow"></div>
+          <div class="grid" id="productGrid"></div>
+        </div>
+
+        <div class="billpanel">
+          <h2>Current bill <span class="count" id="itemCount">0 items</span></h2>
+          <div class="cart-list" id="cartList"><div class="empty-cart">Cart is empty. Tap a product to add it.</div></div>
+
+          <div class="customer-row">
+            <input type="text" id="custName" placeholder="Customer name (optional)">
+            <input type="text" id="custPhone" placeholder="Phone">
+          </div>
+
+          <label class="premium-toggle">
+            <input type="checkbox" id="premiumMemberChk">
+            👑 Premium member — auto extra 5% off
+          </label>
+
+          <div class="coupon-row">
+            <input type="text" id="couponInput" placeholder="Enter coupon code">
+            <button id="applyCouponBtn">Apply</button>
+          </div>
+          <div class="coupon-msg" id="couponMsg"></div>
+          <div class="coupon-chips" id="couponChips"></div>
+          <div id="appliedCouponBox"></div>
+
+          <div class="totals">
+            <div class="row"><span>Subtotal</span><span class="val" id="subtotalVal">₹0.00</span></div>
+            <div class="row"><span>GST (5%)</span><span class="val" id="gstVal">₹0.00</span></div>
+            <div class="row discount"><span>Discount</span><span class="val" id="discVal">−₹0.00</span></div>
+            <div class="row grand"><span>Total</span><span class="val" id="grandVal">₹0.00</span></div>
+          </div>
+          <div class="pay-row" id="payRow">
+            <button class="pay-btn active" data-method="Cash">Cash</button>
+            <button class="pay-btn" data-method="UPI">UPI</button>
+            <button class="pay-btn" data-method="Card">Card</button>
+          </div>
+          <button class="checkout-btn" id="checkoutBtn" disabled>Complete sale</button>
+          <div class="clear-link" id="clearCart">Clear cart</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory -->
+    <section class="view" id="view-inventory">
+      <div class="inv-toolbar">
+        <input type="text" id="invSearch" placeholder="Search inventory…" style="padding:9px 13px;border-radius:8px;border:1px solid var(--border);font-size:12.5px;width:240px;max-width:60vw;background:var(--surface);color:var(--text);">
+        <button class="btn-outline" id="exportCsv">⬇ Export today's sales (CSV)</button>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Coupons -->
+    <section class="view" id="view-coupons">
+      <p style="color:var(--text-muted);font-size:13px;margin-top:0;">Active offers customers can redeem at checkout. Tap "Copy code" during billing, or copy from here.</p>
+      <div class="coupon-grid" id="couponGrid"></div>
+    </section>
+
+    <!-- Premium Zone -->
+    <section class="view" id="view-premium">
+      <div class="premium-hero">
+        <h2>👑 Singh Pharmacy Premium</h2>
+        <p>A membership tier for regular and chronic-care customers — extra savings, priority service, and first access to new stock. Owner: Sreedhar Singh's flagship loyalty program.</p>
+        <div class="plan-row">
+          <div class="plan-card">
+            <div class="nm">Silver</div>
+            <div class="pr">₹99<span>/mo</span></div>
+            <ul><li>5% off every bill</li><li>SMS refill reminders</li></ul>
+          </div>
+          <div class="plan-card">
+            <div class="nm">Gold</div>
+            <div class="pr">₹249<span>/mo</span></div>
+            <ul><li>8% off every bill</li><li>Free home delivery above ₹300</li><li>Priority prescription refills</li></ul>
+          </div>
+          <div class="plan-card">
+            <div class="nm">Family</div>
+            <div class="pr">₹399<span>/mo</span></div>
+            <ul><li>Gold benefits for up to 4 members</li><li>Dedicated WhatsApp support</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="premium-section-title"><span class="star">★</span> Premium-tagged products</div>
+      <div class="grid" id="premiumGrid"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Receipt modal -->
+<div class="overlay" id="receiptOverlay"><div class="receipt" id="receiptCard"></div></div>
+
+<!-- Chatbot -->
+<button class="chat-fab" id="chatFab">💬<span class="pulse" id="chatPulse"></span></button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="mark">SP</div>
+    <div>
+      <div class="tt">Counter Assistant</div>
+      <div class="st"><span class="d"></span> Online · answers from live store data</div>
+    </div>
+    <button class="chat-close" id="chatClose">✕</button>
+  </div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="chips" id="chatChips"></div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask about stock, sales, or how to…">
+    <button class="chat-send" id="chatSend">➤</button>
+  </div>
+</div>
+
+<script>
+/* ================= Theme ================= */
+function systemPrefersDark(){ return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
+let themeMode = 'system'; // 'light' | 'dark' | 'system'
+function applyTheme(){
+  const effective = themeMode==='system' ? (systemPrefersDark() ? 'dark' : 'light') : themeMode;
+  document.documentElement.setAttribute('data-theme', effective);
+  document.querySelectorAll('.theme-btn').forEach(b=> b.classList.toggle('active', b.dataset.mode===themeMode));
+}
+document.querySelectorAll('.theme-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{ themeMode = btn.dataset.mode; applyTheme(); });
+});
+if(window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(themeMode==='system') applyTheme(); });
+}
+applyTheme();
+
+/* ================= Data layer =================
+   In-memory only (no backend yet). Shaped like real DB rows
+   so a future API swap is a data-layer change, not a UI rewrite.
+================================================== */
+let products = [
+  // OTC
+  {id:'p1', name:'Paracetamol 500mg', brand:'Calpol', cat:'OTC', unit:'strip of 10', price:28, stock:140, low:20, rx:false},
+  {id:'p3', name:'Cetirizine 10mg', brand:'Alerid', cat:'OTC', unit:'strip of 10', price:22, stock:75, low:20, rx:false},
+  {id:'p6', name:'ORS Powder', brand:'Electral', cat:'OTC', unit:'sachet', price:18, stock:200, low:30, rx:false},
+  {id:'p9', name:'Cough Syrup 100ml', brand:'Benadryl', cat:'OTC', unit:'bottle', price:98, stock:26, low:10, rx:false},
+  {id:'p13', name:'Antacid Tablets', brand:'Digene', cat:'OTC', unit:'strip of 15', price:32, stock:90, low:20, rx:false},
+  // Antibiotic
+  {id:'p2', name:'Amoxicillin 500mg', brand:'Mox', cat:'Antibiotic', unit:'strip of 10', price:85, stock:12, low:15, rx:true},
+  {id:'p7', name:'Azithromycin 500mg', brand:'Azithral', cat:'Antibiotic', unit:'strip of 5', price:112, stock:4, low:10, rx:true},
+  // Chronic / Diabetes / Cardiac
+  {id:'p4', name:'Metformin 500mg', brand:'Glycomet', cat:'Diabetes', unit:'strip of 15', price:45, stock:60, low:20, rx:true},
+  {id:'p10', name:'Insulin Glargine', brand:'Lantus', cat:'Diabetes', unit:'vial', price:410, stock:0, low:5, rx:true},
+  {id:'p14', name:'Glimepiride 2mg', brand:'Amaryl', cat:'Diabetes', unit:'strip of 15', price:52, stock:34, low:15, rx:true},
+  {id:'p8', name:'Atorvastatin 10mg', brand:'Storvas', cat:'Cardiac', unit:'strip of 10', price:95, stock:5, low:15, rx:true},
+  {id:'p15', name:'Clopidogrel 75mg', brand:'Clopilet', cat:'Cardiac', unit:'strip of 10', price:78, stock:40, low:15, rx:true},
+  {id:'p16', name:'Aspirin 75mg', brand:'Ecosprin', cat:'Cardiac', unit:'strip of 14', price:19, stock:88, low:20, rx:true},
+  {id:'p12', name:'Pantoprazole 40mg', brand:'Pantop', cat:'Chronic', unit:'strip of 15', price:58, stock:70, low:20, rx:true},
+  // Pain relief
+  {id:'p17', name:'Diclofenac Gel', brand:'Voveran', cat:'Pain Relief', unit:'30g tube', price:88, stock:42, low:12, rx:false},
+  {id:'p18', name:'Ibuprofen 400mg', brand:'Combiflam', cat:'Pain Relief', unit:'strip of 10', price:34, stock:66, low:20, rx:false},
+  // Baby care
+  {id:'p19', name:'Baby Powder 200g', brand:"Johnson's", cat:'Baby Care', unit:'bottle', price:145, stock:30, low:10, rx:false},
+  {id:'p20', name:'Diaper Rash Cream', brand:'Desitin', cat:'Baby Care', unit:'tube', price:210, stock:18, low:8, rx:false},
+  // Skin / Personal care
+  {id:'p21', name:'Moisturising Lotion', brand:'Cetaphil', cat:'Skin Care', unit:'bottle 250ml', price:699, stock:16, low:6, rx:false, premium:true},
+  {id:'p22', name:'Sunscreen SPF50', brand:'La Shield', cat:'Skin Care', unit:'tube 50g', price:520, stock:22, low:8, rx:false, premium:true},
+  {id:'p23', name:'Hand Sanitizer 500ml', brand:'Dettol', cat:'Personal Care', unit:'bottle', price:150, stock:60, low:15, rx:false},
+  // Supplements
+  {id:'p5', name:'Vitamin D3 60K', brand:'Uprise-D3', cat:'Supplement', unit:'bottle of 4', price:110, stock:38, low:10, rx:false},
+  {id:'p11', name:'Multivitamin', brand:'Revital H', cat:'Supplement', unit:'strip of 15', price:135, stock:44, low:10, rx:false, premium:true},
+  // Ayurvedic
+  {id:'p24', name:'Chyawanprash 1kg', brand:'Dabur', cat:'Ayurvedic', unit:'jar', price:385, stock:24, low:8, rx:false, premium:true},
+  {id:'p25', name:'Ashwagandha Capsules', brand:'Himalaya', cat:'Ayurvedic', unit:'bottle of 60', price:340, stock:20, low:8, rx:false, premium:true},
+  {id:'p26', name:'Triphala Churna 200g', brand:'Baidyanath', cat:'Ayurvedic', unit:'pack', price:95, stock:50, low:12, rx:false},
+  {id:'p27', name:'Giloy Tablets', brand:'Patanjali', cat:'Ayurvedic', unit:'bottle of 60', price:120, stock:36, low:10, rx:false},
+  {id:'p28', name:'Liv.52 Liver Care', brand:'Himalaya', cat:'Ayurvedic', unit:'strip of 15', price:105, stock:48, low:12, rx:false},
+  {id:'p29', name:'Amla Juice 1L', brand:'Baidyanath', cat:'Ayurvedic', unit:'bottle', price:180, stock:28, low:10, rx:false},
+  {id:'p30', name:'Brahmi Syrup 200ml', brand:'Dabur', cat:'Ayurvedic', unit:'bottle', price:145, stock:19, low:8, rx:false},
+];
+
+let cart = [];
+let activeCat = 'All';
+let paymentMethod = 'Cash';
+let saleCounter = 1042;
+let salesLog = [];
+let premiumMember = false;
+let appliedCoupon = null;
+const GST_RATE = 0.05;
+
+const coupons = [
+  {code:'WELCOME10', type:'percent', value:10, min:200, desc:'10% off your first bill'},
+  {code:'SENIOR15', type:'percent', value:15, min:150, desc:'15% off for senior citizens'},
+  {code:'FLAT50', type:'flat', value:50, min:500, desc:'Flat ₹50 off on bills above ₹500'},
+  {code:'AYUR20', type:'percent', value:20, min:300, desc:'20% off on ₹300+ orders'},
+];
+
+function fmt(n){ return '₹' + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtWhole(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+/* ================= Navigation ================= */
+document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
+  item.addEventListener('click', ()=> switchView(item.dataset.view));
+});
+function switchView(view){
+  document.querySelectorAll('.nav-item[data-view]').forEach(i=>i.classList.toggle('active', i.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+view));
+  const titles = {
+    dashboard:['Dashboard',"Today's snapshot"],
+    billing:['Billing counter','Ring up a sale'],
+    inventory:['Inventory','Stock levels and reordering'],
+    coupons:['Coupons','Active offers for customers'],
+    premium:['Premium Zone','Membership & exclusive products']
+  };
+  document.getElementById('viewTitle').innerHTML = titles[view][0] + '<span class="sub">'+titles[view][1]+'</span>';
+  document.getElementById('sidebar').classList.remove('open');
+  if(view==='dashboard') renderDashboard();
+  if(view==='inventory') renderInventory();
+  if(view==='coupons') renderCoupons();
+  if(view==='premium') renderPremiumGrid();
+}
+document.getElementById('menuBtn').addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('open'));
+
+/* ================= Date ================= */
+function renderDate(){
+  document.getElementById('dateStr').textContent = new Date().toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+
+/* ================= Catalog / Billing ================= */
+function renderTabs(){
+  const cats = ['All', ...new Set(products.map(p=>p.cat))];
+  const row = document.getElementById('tabRow');
+  row.innerHTML = cats.map(c => `<button class="tab ${c==='Ayurvedic'?'ayur':''} ${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`).join('');
+  row.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeCat = btn.dataset.cat; renderTabs(); renderGrid(); });
+  });
+}
+
+function renderGrid(){
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const grid = document.getElementById('productGrid');
+  const list = products.filter(p=>{
+    const matchesCat = activeCat==='All' || p.cat===activeCat;
+    const matchesQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+    return matchesCat && matchesQ;
+  });
+
+  grid.innerHTML = list.map(p=>{
+    const stockClass = p.stock===0 ? 'stock-out' : (p.stock<=p.low ? 'stock-low' : 'stock-ok');
+    const stockLabel = p.stock===0 ? 'Out of stock' : (p.stock<=p.low ? `Low · ${p.stock}` : `${p.stock} in stock`);
+    return `
+      <div class="card ${p.cat==='Ayurvedic'?'ayur':''} ${p.stock===0?'disabled':''}" data-id="${p.id}">
+        ${p.rx?'<div class="rx-flag">Rx</div>':(p.premium?'<div class="premium-flag">★ VIP</div>':'')}
+        <div class="cat-badge">${p.cat}</div>
+        <h4>${p.name}</h4>
+        <div class="meta">${p.brand} · ${p.unit}</div>
+        <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="stock-tag ${stockClass}">${stockLabel}</span></div>
+      </div>`;
+  }).join('') || '<p style="color:var(--text-muted);font-size:13px;">No products match your search.</p>';
+
+  grid.querySelectorAll('.card:not(.disabled)').forEach(card=>{
+    card.addEventListener('click', ()=> addToCart(card.dataset.id));
+  });
+  checkLowStock();
+}
+
+function checkLowStock(){
+  const low = products.filter(p=>p.stock>0 && p.stock<=p.low);
+  const out = products.filter(p=>p.stock===0);
+  const banner = document.getElementById('lowStockBanner');
+  document.getElementById('navLowBadge').textContent = low.length + out.length;
+  document.getElementById('navLowBadge').style.display = (low.length+out.length)>0 ? 'inline-block' : 'none';
+  if(low.length || out.length){
+    let msg = [];
+    if(out.length) msg.push(`${out.length} item(s) out of stock`);
+    if(low.length) msg.push(`${low.length} item(s) low on stock`);
+    document.getElementById('lowStockText').textContent = msg.join(' · ') + ' — reorder needed.';
+    banner.classList.add('show');
+  } else banner.classList.remove('show');
+}
+
+function addToCart(id){
+  const p = products.find(x=>x.id===id);
+  if(!p || p.stock===0) return;
+  const existing = cart.find(c=>c.id===id);
+  const qtyInCart = existing ? existing.qty : 0;
+  if(qtyInCart >= p.stock) return;
+  if(existing){ existing.qty++; } else { cart.push({id:p.id, name:p.name, price:p.price, qty:1, unit:p.unit}); }
+  renderCart();
+}
+
+function changeQty(id, delta){
+  const item = cart.find(c=>c.id===id);
+  const product = products.find(p=>p.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty > product.stock) item.qty = product.stock;
+  if(item.qty <= 0){ cart = cart.filter(c=>c.id!==id); }
+  renderCart();
+}
+function removeItem(id){ cart = cart.filter(c=>c.id!==id); renderCart(); }
+
+function renderCart(){
+  const list = document.getElementById('cartList');
+  document.getElementById('itemCount').textContent = cart.reduce((s,c)=>s+c.qty,0) + ' items';
+
+  if(cart.length===0){
+    list.innerHTML = '<div class="empty-cart">Cart is empty. Tap a product to add it.</div>';
+  } else {
+    list.innerHTML = cart.map(c=>`
+      <div class="cart-item" data-id="${c.id}">
+        <div><div class="nm">${c.name}</div><div class="unit">${fmt(c.price)} / ${c.unit}</div></div>
+        <div class="qty-ctrl"><button class="dec">−</button><span>${c.qty}</span><button class="inc">+</button></div>
+        <div style="display:flex;align-items:center;gap:6px;"><div class="line-total">${fmt(c.price*c.qty)}</div><button class="rm-btn">✕</button></div>
+      </div>`).join('');
+    list.querySelectorAll('.cart-item').forEach(row=>{
+      const id = row.dataset.id;
+      row.querySelector('.inc').addEventListener('click', ()=>changeQty(id, 1));
+      row.querySelector('.dec').addEventListener('click', ()=>changeQty(id, -1));
+      row.querySelector('.rm-btn').addEventListener('click', ()=>removeItem(id));
+    });
+  }
+  renderTotals();
+}
+
+function computeDiscount(subtotal){
+  let discount = 0;
+  if(appliedCoupon && subtotal >= appliedCoupon.min){
+    discount += appliedCoupon.type==='percent' ? subtotal*(appliedCoupon.value/100) : appliedCoupon.value;
+  }
+  if(premiumMember){ discount += subtotal * 0.05; }
+  return Math.min(discount, subtotal);
+}
+
+function renderTotals(){
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const gst = subtotal * GST_RATE;
+  const discount = computeDiscount(subtotal);
+  const grand = subtotal + gst - discount;
+  document.getElementById('subtotalVal').textContent = fmt(subtotal);
+  document.getElementById('gstVal').textContent = fmt(gst);
+  document.getElementById('discVal').textContent = '−' + fmt(discount);
+  document.getElementById('grandVal').textContent = fmt(grand);
+  document.getElementById('checkoutBtn').disabled = cart.length===0;
+}
+
+document.getElementById('premiumMemberChk').addEventListener('change', (e)=>{ premiumMember = e.target.checked; renderTotals(); });
+
+document.getElementById('payRow').addEventListener('click', (e)=>{
+  if(!e.target.classList.contains('pay-btn')) return;
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  paymentMethod = e.target.dataset.method;
+});
+document.getElementById('checkoutBtn').addEventListener('click', completeSale);
+document.getElementById('clearCart').addEventListener('click', ()=>{ cart=[]; renderCart(); });
+
+function completeSale(){
+  if(cart.length===0) return;
+  cart.forEach(c=>{ const p = products.find(x=>x.id===c.id); if(p) p.stock -= c.qty; });
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const gst = subtotal * GST_RATE;
+  const discount = computeDiscount(subtotal);
+  const grand = subtotal + gst - discount;
+  const billNo = 'SP-' + (saleCounter++);
+  const custName = document.getElementById('custName').value.trim() || 'Walk-in customer';
+  const custPhone = document.getElementById('custPhone').value.trim();
+  const sale = { billNo, date:new Date(), items:[...cart], subtotal, gst, discount, grand, method:paymentMethod, custName, custPhone, premium:premiumMember, coupon:appliedCoupon?appliedCoupon.code:null };
+  salesLog.push(sale);
+  showReceipt(sale);
+  cart = [];
+  document.getElementById('custName').value = '';
+  document.getElementById('custPhone').value = '';
+  appliedCoupon = null;
+  renderAppliedCoupon();
+  renderCart();
+  renderGrid();
+  renderDashboard();
+}
+
+function showReceipt(sale){
+  const card = document.getElementById('receiptCard');
+  card.innerHTML = `
+    <div class="receipt-head"><div class="mark">SP</div><h3>Singh Pharmacy</h3><p>Bill ${sale.billNo} · ${sale.date.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p></div>
+    <div class="receipt-body">
+      <div class="rline"><span>Customer</span><span>${sale.custName}</span></div>
+      ${sale.custPhone?`<div class="rline"><span>Phone</span><span>${sale.custPhone}</span></div>`:''}
+      ${sale.premium?'<div class="rline"><span>Membership</span><span>Premium ★</span></div>':''}
+      ${sale.coupon?`<div class="rline"><span>Coupon</span><span>${sale.coupon}</span></div>`:''}
+      <hr>
+      ${sale.items.map(i=>`<div class="rline"><span>${i.name} ×${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+      <hr>
+      <div class="rline"><span>Subtotal</span><span>${fmt(sale.subtotal)}</span></div>
+      <div class="rline"><span>GST (5%)</span><span>${fmt(sale.gst)}</span></div>
+      <div class="rline"><span>Discount</span><span>−${fmt(sale.discount)}</span></div>
+      <div class="rline grand"><span>Total</span><span>${fmt(sale.grand)}</span></div>
+      <div class="rline" style="margin-top:8px;color:var(--text-muted);"><span>Paid via</span><span>${sale.method}</span></div>
+    </div>
+    <div class="receipt-actions"><button class="print" onclick="window.print()">Print receipt</button><button class="close" id="closeReceipt">Close</button></div>`;
+  document.getElementById('receiptOverlay').classList.add('show');
+  document.getElementById('closeReceipt').addEventListener('click', ()=> document.getElementById('receiptOverlay').classList.remove('show'));
+}
+
+document.getElementById('searchBox').addEventListener('input', renderGrid);
+
+/* ================= Coupons ================= */
+function renderAppliedCoupon(){
+  const box = document.getElementById('appliedCouponBox');
+  if(appliedCoupon){
+    box.innerHTML = `<div class="applied-coupon"><span>✓ ${appliedCoupon.code} applied — ${appliedCoupon.desc}</span><button id="removeCoupon">✕</button></div>`;
+    document.getElementById('removeCoupon').addEventListener('click', ()=>{ appliedCoupon=null; renderAppliedCoupon(); renderTotals(); });
+  } else {
+    box.innerHTML = '';
+  }
+}
+function tryApplyCoupon(code){
+  const msg = document.getElementById('couponMsg');
+  const c = coupons.find(x=>x.code===code.trim().toUpperCase());
+  const subtotal = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  if(!c){ msg.textContent = 'Invalid coupon code.'; return; }
+  if(subtotal < c.min){ msg.textContent = `Add ${fmt(c.min-subtotal)} more to use this coupon (min spend ${fmt(c.min)}).`; return; }
+  appliedCoupon = c;
+  msg.textContent = '';
+  document.getElementById('couponInput').value = '';
+  renderAppliedCoupon();
+  renderTotals();
+}
+document.getElementById('applyCouponBtn').addEventListener('click', ()=> tryApplyCoupon(document.getElementById('couponInput').value));
+document.getElementById('couponInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryApplyCoupon(e.target.value); });
+
+function renderCouponChipsInBilling(){
+  document.getElementById('couponChips').innerHTML = coupons.map(c=>`<span class="coupon-chip" data-code="${c.code}">${c.code}</span>`).join('');
+  document.querySelectorAll('#couponChips .coupon-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=> tryApplyCoupon(chip.dataset.code));
+  });
+}
+
+function renderCoupons(){
+  document.getElementById('couponGrid').innerHTML = coupons.map(c=>`
+    <div class="coupon-card">
+      <div class="code">${c.code}</div>
+      <div class="desc">${c.desc}</div>
+      <div class="minspend">Minimum spend: ${fmt(c.min)}</div>
+      <button data-code="${c.code}">Use at billing counter</button>
+    </div>`).join('');
+  document.querySelectorAll('#couponGrid button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ switchView('billing'); tryApplyCoupon(btn.dataset.code); document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view==='billing')); });
+  });
+}
+
+/* ================= Premium Zone ================= */
+function renderPremiumGrid(){
+  const grid = document.getElementById('premiumGrid');
+  const list = products.filter(p=>p.premium);
+  grid.innerHTML = list.map(p=>`
+    <div class="card ${p.stock===0?'disabled':''}" data-id="${p.id}">
+      <div class="premium-flag">★ VIP</div>
+      <div class="cat-badge">${p.cat}</div>
+      <h4>${p.name}</h4>
+      <div class="meta">${p.brand} · ${p.unit}</div>
+      <div class="price-row"><span class="price">${fmt(p.price)}</span><span class="stock-tag stock-ok">${p.stock} in stock</span></div>
+    </div>`).join('');
+  grid.querySelectorAll('.card:not(.disabled)').forEach(card=>{
+    card.addEventListener('click', ()=>{ addToCart(card.dataset.id); switchView('billing'); document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view==='billing')); });
+  });
+}
+
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  const total = salesLog.reduce((s,x)=>s+x.grand,0);
+  document.getElementById('kpiSales').textContent = fmtWhole(total);
+  document.getElementById('kpiTxns').textContent = salesLog.length;
+  document.getElementById('kpiAvg').textContent = salesLog.length ? fmtWhole(total/salesLog.length) : '₹0';
+  const low = products.filter(p=>p.stock>0 && p.stock<=p.low).length;
+  const out = products.filter(p=>p.stock===0).length;
+  document.getElementById('kpiLow').textContent = low+out;
+  document.getElementById('kpiSalesDelta').textContent = salesLog.length ? `${salesLog.length} bill(s) rung up` : 'No sales yet';
+
+  const recent = document.getElementById('recentTxns');
+  if(salesLog.length===0){
+    recent.innerHTML = '<div class="empty-note">No sales yet today. Go to Billing counter to ring up a sale.</div>';
+  } else {
+    recent.innerHTML = [...salesLog].reverse().slice(0,6).map(s=>`
+      <div class="txn-row">
+        <div><div class="nm">${s.billNo} · ${s.custName} ${s.premium?'👑':''}</div><div class="meta">${s.items.length} item(s) · ${s.method}</div></div>
+        <div class="amt">${fmt(s.grand)}</div>
+      </div>`).join('');
+  }
+
+  const stockDiv = document.getElementById('stockOverview');
+  const sorted = [...products].sort((a,b)=> (a.stock/a.low) - (b.stock/b.low)).slice(0,7);
+  stockDiv.innerHTML = sorted.map(p=>{
+    const pct = Math.min(100, Math.round((p.stock / Math.max(p.low*3,1)) * 100));
+    const color = p.stock===0 ? 'var(--red)' : (p.stock<=p.low ? 'var(--amber)' : 'var(--teal-500)');
+    return `<div class="stockbar-row"><div class="nm">${p.name}</div><div class="stockbar-track"><div class="stockbar-fill" style="width:${pct}%;background:${color};"></div></div><div class="num">${p.stock}</div></div>`;
+  }).join('');
+}
+
+/* ================= Inventory ================= */
+function renderInventory(){
+  const q = document.getElementById('invSearch').value.trim().toLowerCase();
+  const body = document.getElementById('invBody');
+  const list = products.filter(p=> !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q));
+  body.innerHTML = list.map(p=>{
+    const status = p.stock===0 ? {c:'stock-out',t:'Out of stock'} : (p.stock<=p.low ? {c:'stock-low',t:'Low stock'} : {c:'stock-ok',t:'Healthy'});
+    const pct = Math.min(100, Math.round((p.stock / Math.max(p.low*3,1)) * 100));
+    const barColor = p.stock===0 ? 'var(--red)' : (p.stock<=p.low ? 'var(--amber)' : 'var(--teal-500)');
+    return `
+      <tr>
+        <td><strong>${p.name}</strong>${p.premium?' 👑':''}<br><span style="color:var(--text-muted);font-size:11px;">${p.brand} · ${p.unit}</span></td>
+        <td>${p.cat}</td>
+        <td style="font-family:'JetBrains Mono',monospace;">${fmt(p.price)}</td>
+        <td><div class="stockbar-mini"><div class="track"><div class="fill" style="width:${pct}%;background:${barColor};"></div></div><span>${p.stock}</span></div></td>
+        <td><span class="stock-tag ${status.c}">${status.t}</span></td>
+        <td><button class="reorder-btn" data-id="${p.id}" ${p.stock>p.low?'disabled':''}>Reorder</button></td>
+      </tr>`;
+  }).join('');
+  body.querySelectorAll('.reorder-btn:not(:disabled)').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const p = products.find(x=>x.id===btn.dataset.id);
+      p.stock += p.low * 3;
+      renderInventory(); renderGrid(); renderDashboard();
+      pushBotMessage(`Reorder placed for <strong>${p.name}</strong>. Stock topped up to ${p.stock} units. In a connected system this would send a purchase order to your supplier automatically.`);
+    });
+  });
+}
+document.getElementById('invSearch').addEventListener('input', renderInventory);
+
+document.getElementById('exportCsv').addEventListener('click', ()=>{
+  if(salesLog.length===0){ pushBotMessage("There's nothing to export yet — no sales have been recorded today."); openChat(); return; }
+  let csv = 'Bill No,Date,Customer,Phone,Premium,Coupon,Items,Subtotal,GST,Discount,Total,Payment\n';
+  salesLog.forEach(s=>{
+    const itemsStr = s.items.map(i=>`${i.name} x${i.qty}`).join('; ');
+    csv += `${s.billNo},"${s.date.toLocaleString('en-IN')}","${s.custName}","${s.custPhone}",${s.premium?'Yes':'No'},${s.coupon||''},"${itemsStr}",${s.subtotal.toFixed(2)},${s.gst.toFixed(2)},${s.discount.toFixed(2)},${s.grand.toFixed(2)},${s.method}\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `singh-pharmacy-sales-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+});
+
+/* ================= Chatbot (rule-based, reads live store data) ================= */
+const chatBody = document.getElementById('chatBody');
+const chatPanel = document.getElementById('chatPanel');
+
+function pushBotMessage(html){
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.innerHTML = html;
+  chatBody.appendChild(el);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+function pushUserMessage(text){
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.textContent = text;
+  chatBody.appendChild(el);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+function openChat(){ chatPanel.classList.add('show'); document.getElementById('chatPulse').style.display = 'none'; }
+document.getElementById('chatFab').addEventListener('click', ()=> chatPanel.classList.contains('show') ? chatPanel.classList.remove('show') : openChat());
+document.getElementById('chatClose').addEventListener('click', ()=> chatPanel.classList.remove('show'));
+document.getElementById('openChatNav').addEventListener('click', openChat);
+
+const suggestedChips = ["What's low on stock?", "Today's sales total", 'Any active coupons?', 'What is Premium Zone?'];
+function renderChips(){
+  document.getElementById('chatChips').innerHTML = suggestedChips.map(c=>`<div class="chip">${c}</div>`).join('');
+  document.querySelectorAll('.chip').forEach(chip=> chip.addEventListener('click', ()=> handleUserInput(chip.textContent)));
+}
+
+function botReply(raw){
+  const q = raw.toLowerCase();
+
+  if(q.includes('low on stock') || q.includes('low stock') || (q.includes('low') && q.includes('stock'))){
+    const low = products.filter(p=>p.stock>0 && p.stock<=p.low);
+    if(low.length===0) return "Nothing is running low right now — all products are above their reorder threshold.";
+    return `${low.length} item(s) are low on stock:<ul>${low.map(p=>`<li>${p.name} — ${p.stock} left (reorder point: ${p.low})</li>`).join('')}</ul>You can reorder them from the Inventory tab.`;
+  }
+  if(q.includes('out of stock')){
+    const out = products.filter(p=>p.stock===0);
+    if(out.length===0) return "Nothing is out of stock at the moment.";
+    return `Out of stock: ${out.map(p=>p.name).join(', ')}. These are hidden from checkout until restocked.`;
+  }
+  if(q.includes('coupon') || q.includes('offer') || q.includes('discount code')){
+    return `Active coupons:<ul>${coupons.map(c=>`<li><strong>${c.code}</strong> — ${c.desc}</li>`).join('')}</ul>Apply them at the Billing counter or from the Coupons tab.`;
+  }
+  if(q.includes('premium') || q.includes('vip')){
+    return "Premium Zone is Singh Pharmacy's membership program — Silver, Gold, and Family plans give extra discounts, free delivery, and priority refills. You can mark a checkout as a Premium member to auto-apply the 5% member discount.";
+  }
+  if(q.includes('ayurvedic') || q.includes('ayurved')){
+    const ayur = products.filter(p=>p.cat==='Ayurvedic');
+    return `We stock ${ayur.length} Ayurvedic products, including ${ayur.slice(0,3).map(p=>p.name).join(', ')}, and more. Filter by the "Ayurvedic" tab at the Billing counter.`;
+  }
+  if(q.includes("today") && q.includes('sale')){
+    const total = salesLog.reduce((s,x)=>s+x.grand,0);
+    if(salesLog.length===0) return "No sales recorded yet today. Once you complete a sale at the Billing counter, I'll track it here.";
+    return `Today so far: <strong>${salesLog.length}</strong> transaction(s) totalling <strong>${fmt(total)}</strong>. Average bill value is ${fmt(total/salesLog.length)}.`;
+  }
+  if(q.includes('process a sale') || q.includes('how do i bill') || q.includes('how to bill') || q.includes('checkout')){
+    return "Go to <strong>Billing counter</strong>, tap products to add them to the cart, optionally apply a coupon or mark Premium membership, then hit <strong>Complete sale</strong>. A printable receipt is generated automatically.";
+  }
+  if(q.includes('reorder')){
+    return "Open the <strong>Inventory</strong> tab — items below their threshold show a Reorder button. In a connected version, this would trigger an automatic purchase order to your supplier instead of a manual click.";
+  }
+  if(q.includes('theme') || q.includes('dark mode') || q.includes('light mode')){
+    return "Use the ☀ / 🌙 / 🖥 switch in the top-right to set Light, Dark, or System default theme.";
+  }
+  if(q.includes('backend') || q.includes('database') || q.includes('save data') || q.includes('persist')){
+    return "Right now all data resets on refresh because there's no backend yet — everything lives in the browser's memory. To make this usable day-to-day across devices, the next step is a small server + database that this same screen talks to.";
+  }
+  if(q.includes('hi') || q.includes('hello') || q.includes('hey')){
+    return "Hi! I can answer questions about stock, today's sales, coupons, or Premium Zone. Try one of the suggestions below.";
+  }
+  return "I can help with stock levels, today's sales, coupons, and Premium Zone. Try asking 'any active coupons?' or 'what's low on stock?'.";
+}
+
+function handleUserInput(text){
+  if(!text || !text.trim()) return;
+  pushUserMessage(text);
+  document.getElementById('chatInput').value = '';
+  setTimeout(()=> pushBotMessage(botReply(text)), 350);
+}
+document.getElementById('chatSend').addEventListener('click', ()=> handleUserInput(document.getElementById('chatInput').value));
+document.getElementById('chatInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') handleUserInput(e.target.value); });
+
+/* ================= Init ================= */
+renderDate();
+renderTabs();
+renderGrid();
+renderCart();
+renderDashboard();
+renderInventory();
+renderCoupons();
+renderCouponChipsInBilling();
+renderAppliedCoupon();
+renderPremiumGrid();
+renderChips();
+pushBotMessage("Hi, I'm your counter assistant. Ask me about stock, sales, coupons, or Premium Zone.");
+</script>
+</body>
+</html>
